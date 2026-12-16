@@ -1,5 +1,6 @@
-export { activateSimulationProfile } from './actions/activateSimulationProfile.js';
+export { accumulateStrainDose } from './actions/accumulateStrainDose.js';
 export { captureEvidence } from './actions/captureEvidence.js';
-export { executeDeviceVerification } from './actions/executeDeviceVerification.js';
-export { runPostureAnalysis } from './actions/runPostureAnalysis.js';
-export { validateTaskDefinition } from './actions/validateTaskDefinition.js';
+export { computeKinematicChain } from './actions/computeKinematicChain.js';
+export { registerPosture } from './actions/registerPosture.js';
+export { runMuscleRecruitment } from './actions/runMuscleRecruitment.js';
+export { solveCervicalLoad } from './actions/solveCervicalLoad.js';

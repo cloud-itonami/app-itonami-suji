@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-suji")
   (:iri-base "https://itonami.cloud/ns/suji-posture-load#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :suji-posture-load/PostureSession
+  (class :suji-posture-load/SujiPosture
     (:extends [:kotoba/Resource])
-    (:implements [:suji-posture-load/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :suji-posture-load/entityId)
-    (:required [:suji-posture-load/entityId :suji-posture-load/sessionLabel :suji-posture-load/jointAngles :suji-posture-load/neckCompressionLoad :suji-posture-load/totalStrainDose])
-    (:invariant "A PostureSession must be governed by exactly one active SimulationProfile; orphaned sessions without a profile are invalid.")
-    (:meaning "governor"))
+    (:required [:suji-posture-load/entityId :suji-posture-load/postureLabel :suji-posture-load/jointAngles :suji-posture-load/sourceProfile])
+    (:invariant "jointAngles must be a valid JSON map with numeric degree values; postureLabel must be non-empty.")
+    (:meaning "Root entity representing a named joint-angle configuration that drives the entire simulation pipeline."))
+
+  (class :suji-posture-load/KinematicChain
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-posture-load/entityId)
+    (:required [:suji-posture-load/entityId :suji-posture-load/sourcePostureId :suji-posture-load/segmentCount :suji-posture-load/computedAt])
+    (:invariant "segmentCount must be positive; validationDigest must match the SHA-256 of the computed positions.")
+    (:meaning "Intermediate artifact holding the 3D segment positions produced by forward kinematics."))
+
+  (class :suji-posture-load/CervicalLoad
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-posture-load/entityId)
+    (:required [:suji-posture-load/entityId :suji-posture-load/chainId :suji-posture-load/compressionForceN :suji-posture-load/hansrajRatio :suji-posture-load/computedAt])
+    (:invariant "compressionForceN must be non-negative; hansrajRatio must be within [0.0, 5.0].")
+    (:meaning "Derived load record quantifying cervical-spine compression force validated against Hansraj 2014."))
+
+  (class :suji-posture-load/MuscleRecruitment
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-posture-load/entityId)
+    (:required [:suji-posture-load/entityId :suji-posture-load/chainId :suji-posture-load/muscleGroupName :suji-posture-load/tensionN :suji-posture-load/percentMvc :suji-posture-load/computedAt])
+    (:invariant "percentMVC must be in [0.0, 100.0]; tensionN must be non-negative.")
+    (:meaning "Per-muscle-group record of load distribution, tension, and %MVC from antagonist recruitment."))
+
+  (class :suji-posture-load/StrainDose
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :suji-posture-load/entityId)
+    (:required [:suji-posture-load/entityId :suji-posture-load/recruitmentId :suji-posture-load/workHours :suji-posture-load/doseValue :suji-posture-load/computedAt])
+    (:invariant "workHours must be positive; doseValue must be non-negative.")
+    (:meaning "Cumulative mechanical dose record applying the power-law model over working hours."))
 
   (class :suji-posture-load/EvidenceArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:suji-posture-load/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :suji-posture-load/entityId)
-    (:required [:suji-posture-load/entityId :suji-posture-load/artifactType :suji-posture-load/filePath :suji-posture-load/captureTimestamp :suji-posture-load/isVerified])
-    (:invariant "Every EvidenceArtifact must be linked to a PostureSession that produced it; evidence without a source session violates the audit chain.")
-    (:meaning "audit-trail"))
+    (:required [:suji-posture-load/entityId :suji-posture-load/artifactPath :suji-posture-load/artifactType :suji-posture-load/postureId :suji-posture-load/capturedAt :suji-posture-load/validationPassed])
+    (:invariant "artifactPath must be a valid relative path; artifactType must be one of json-check, screenshot, manifest, or text-log.")
+    (:meaning "Verification artifact linking a posture run to its captured proof of correctness."))
 
-  (class :suji-posture-load/SimulationProfile
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-posture-load/DomainGovernedArtifact])
-    (:primary-key :suji-posture-load/entityId)
-    (:required [:suji-posture-load/entityId :suji-posture-load/profileName :suji-posture-load/itonamiConfig :suji-posture-load/yakuwariConfig :suji-posture-load/cronJobCount :suji-posture-load/isActive])
-    (:invariant "A LoadCalculation's percentMVC must be in range [0.0, 100.0] and peakMuscleTension must be non-negative, reflecting Hill-type muscle model b")
-    (:meaning "physics-constraint"))
+  (relation :suji-posture-load/postureProducesChain
+    (:from :suji-posture-load/SujiPosture)
+    (:to :suji-posture-load/KinematicChain)
+    (:foreign-key :suji-posture-load/entityId))
 
-  (class :suji-posture-load/TaskDefinition
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-posture-load/DomainGovernedArtifact])
-    (:primary-key :suji-posture-load/entityId)
-    (:required [:suji-posture-load/entityId :suji-posture-load/taskLabel :suji-posture-load/taskPayload :suji-posture-load/isInvalid :suji-posture-load/lastRunAt])
-    (:invariant "A TaskDefinition must belong to exactly one SimulationProfile; tasks cannot exist outside a profile context.")
-    (:meaning "structural-constraint"))
+  (relation :suji-posture-load/chainYieldsLoad
+    (:from :suji-posture-load/KinematicChain)
+    (:to :suji-posture-load/CervicalLoad)
+    (:foreign-key :suji-posture-load/entityId))
 
-  (class :suji-posture-load/LoadCalculation
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-posture-load/DomainGovernedArtifact])
-    (:primary-key :suji-posture-load/entityId)
-    (:required [:suji-posture-load/entityId :suji-posture-load/momentArmLength :suji-posture-load/muscleRecruitmentScore :suji-posture-load/peakMuscleTension :suji-posture-load/percentMvc :suji-posture-load/computedAt])
-    (:invariant "A DeviceVerification with isPassed=false must block promotion of its source TaskDefinition to production status.")
-    (:meaning "quality-gate"))
+  (relation :suji-posture-load/chainDrivesRecruitment
+    (:from :suji-posture-load/KinematicChain)
+    (:to :suji-posture-load/MuscleRecruitment)
+    (:foreign-key :suji-posture-load/entityId))
 
-  (class :suji-posture-load/DeviceVerification
-    (:extends [:kotoba/Resource])
-    (:implements [:suji-posture-load/DomainGovernedArtifact])
-    (:primary-key :suji-posture-load/entityId)
-    (:required [:suji-posture-load/entityId :suji-posture-load/devicePlatform :suji-posture-load/verificationScript :suji-posture-load/passRate :suji-posture-load/isPassed :suji-posture-load/ranAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A verification run targeting a specific device or browser environment, confirming WebGPU/WebGL rendering and simulation fidelity."))
+  (relation :suji-posture-load/recruitmentAccumulatesDose
+    (:from :suji-posture-load/MuscleRecruitment)
+    (:to :suji-posture-load/StrainDose)
+    (:foreign-key :suji-posture-load/entityId))
 
-  (relation :suji-posture-load/sessionProducesEvidence
-    (:from :suji-posture-load/PostureSession)
+  (relation :suji-posture-load/postureValidatedByEvidence
+    (:from :suji-posture-load/SujiPosture)
     (:to :suji-posture-load/EvidenceArtifact)
     (:foreign-key :suji-posture-load/entityId))
 
-  (relation :suji-posture-load/profileDefinesTask
-    (:from :suji-posture-load/SimulationProfile)
-    (:to :suji-posture-load/TaskDefinition)
-    (:foreign-key :suji-posture-load/entityId))
+  (cross-relation :suji-posture-load/sujiPostureLoadToRepositoryAnchor
+    (:from :suji-posture-load/SujiPosture)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :suji-posture-load/repositoryAnchorId))
 
-  (relation :suji-posture-load/sessionYieldsLoad
-    (:from :suji-posture-load/PostureSession)
-    (:to :suji-posture-load/LoadCalculation)
-    (:foreign-key :suji-posture-load/entityId))
+  (cross-relation :suji-posture-load/sujiPostureLoadToCanonicalParent
+    (:from :suji-posture-load/SujiPosture)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :suji-posture-load/canonicalTargetId))
 
-  (relation :suji-posture-load/taskTriggersVerification
-    (:from :suji-posture-load/TaskDefinition)
-    (:to :suji-posture-load/DeviceVerification)
-    (:foreign-key :suji-posture-load/entityId))
-
-  (relation :suji-posture-load/profileGovernsSession
-    (:from :suji-posture-load/SimulationProfile)
-    (:to :suji-posture-load/PostureSession)
-    (:foreign-key :suji-posture-load/entityId))
-
-  (action :suji-posture-load/run-posture-analysis
-    (:target :suji-posture-load/PostureSession)
+  (action :suji-posture-load/register-posture
+    (:target :suji-posture-load/SujiPosture)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Initiates a new posture analysis session by applying joint angles through the suji physics pipeline (forward kinematics, RNEA, muscle recruitment)."))
+    (:meaning "Create a new SujiPosture record from a joint-angle configuration, optionally linking to a source profile."))
+
+  (action :suji-posture-load/compute-kinematic-chain
+    (:target :suji-posture-load/KinematicChain)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run forward kinematics (suji.methods.pose) on a registered posture to produce a 3D segment arrangement."))
+
+  (action :suji-posture-load/solve-cervical-load
+    (:target :suji-posture-load/CervicalLoad)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute static inverse dynamics (RNEA gravity term) on a kinematic chain and validate against Hansraj 2014."))
+
+  (action :suji-posture-load/run-muscle-recruitment
+    (:target :suji-posture-load/MuscleRecruitment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Distribute load across antagonist pairs via Crowninshield-Brand and compute Hill-type tension and %MVC."))
+
+  (action :suji-posture-load/accumulate-strain-dose
+    (:target :suji-posture-load/StrainDose)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Apply the power-law dose model over a specified work duration to a muscle recruitment result."))
 
   (action :suji-posture-load/capture-evidence
     (:target :suji-posture-load/EvidenceArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a verification artifact (JSON results, screen capture, or check log) from a completed analysis run."))
-
-  (action :suji-posture-load/activate-simulation-profile
-    (:target :suji-posture-load/SimulationProfile)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Enables a simulation profile and its associated cron jobs for automated posture analysis scheduling."))
-
-  (action :suji-posture-load/validate-task-definition
-    (:target :suji-posture-load/TaskDefinition)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Checks a task definition for required posture parameters and flags invalid configurations such as missing joint angles."))
-
-  (action :suji-posture-load/execute-device-verification
-    (:target :suji-posture-load/DeviceVerification)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Runs a device-specific verification script to confirm WebGPU rendering fidelity and simulation correctness on the target platform."))
+    (:meaning "Record a verification artifact (JSON check, screenshot, or manifest) linked to a posture run."))
 
 )

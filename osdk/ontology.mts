@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,73 +34,220 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-suji under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objPostureSession = defineObject({
-  apiName: "PostureSession",
-  displayName: "Posture Session",
-  pluralDisplayName: "Posture Sessions",
-  description: "A single posture analysis session capturing joint angles and computing load distribution via forward kinematics and inverse dynamics.",
+export const objSujiPosture = defineObject({
+  apiName: "SujiPosture",
+  displayName: "Posture Configuration",
+  pluralDisplayName: "Posture Configurations",
+  description: "A named joint-angle configuration representing a specific body posture fed into the forward-kinematics chain.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sessionLabel: str(),
+    postureLabel: str(),
     jointAngles: str(),
-    neckCompressionLoad: dbl(),
-    totalStrainDose: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceProfile: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKinematicChain = defineObject({
+  apiName: "KinematicChain",
+  displayName: "Kinematic Chain",
+  pluralDisplayName: "Kinematic Chains",
+  description: "The 3D spatial arrangement produced by forward kinematics (suji.methods.pose) from a given posture.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourcePostureId: str(),
+    segmentCount: int(),
+    computedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCervicalLoad = defineObject({
+  apiName: "CervicalLoad",
+  displayName: "Cervical Compression Load",
+  pluralDisplayName: "Cervical Compression Loads",
+  description: "Computed cervical-spine compression force derived from static inverse dynamics (RNEA gravity term) validated against Hansraj 2014.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    chainId: str(),
+    compressionForceN: dbl(),
+    hansrajRatio: dbl(),
+    computedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMuscleRecruitment = defineObject({
+  apiName: "MuscleRecruitment",
+  displayName: "Muscle Recruitment",
+  pluralDisplayName: "Muscle Recruitments",
+  description: "Load distribution across antagonist muscle pairs using the Crowninshield-Brand model, producing Hill-type tension and %MVC values.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    chainId: str(),
+    muscleGroupName: str(),
+    tensionN: dbl(),
+    percentMvc: dbl(),
+    computedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStrainDose = defineObject({
+  apiName: "StrainDose",
+  displayName: "Strain Dose",
+  pluralDisplayName: "Strain Doses",
+  description: "Cumulative dose of mechanical strain over a working period, computed via the power-law model (suji.methods.strain).",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    recruitmentId: str(),
+    workHours: dbl(),
+    doseValue: dbl(),
+    computedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,124 +257,134 @@ export const objEvidenceArtifact = defineObject({
   apiName: "EvidenceArtifact",
   displayName: "Evidence Artifact",
   pluralDisplayName: "Evidence Artifacts",
-  description: "A captured evidence file (JSON, PNG, or text) produced during a posture analysis run, used for verification and audit.",
+  description: "A captured verification artifact (JSON check, screenshot, or manifest) produced by the bot or CI pipeline for a specific posture run.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    artifactPath: str(),
     artifactType: str(),
-    filePath: str(),
-    captureTimestamp: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    postureId: str(),
+    capturedAt: ts(),
+    validationPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSimulationProfile = defineObject({
-  apiName: "SimulationProfile",
-  displayName: "Simulation Profile",
-  pluralDisplayName: "Simulation Profiles",
-  description: "A named configuration profile defining posture parameters, cron schedules, and task definitions for reproducible analysis runs.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    profileName: str(),
-    itonamiConfig: str(),
-    yakuwariConfig: str(),
-    cronJobCount: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objTaskDefinition = defineObject({
-  apiName: "TaskDefinition",
-  displayName: "Task Definition",
-  pluralDisplayName: "Task Definitions",
-  description: "A discrete task specification within a simulation profile, defining posture scenarios or validation checks to execute.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    taskLabel: str(),
-    taskPayload: str(),
-    isInvalid: bool(),
-    lastRunAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objLoadCalculation = defineObject({
-  apiName: "LoadCalculation",
-  displayName: "Load Calculation",
-  pluralDisplayName: "Load Calculations",
-  description: "A computed load result from the suji physics pipeline, capturing moment arms, muscle recruitment, and Hill-type tension values.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    momentArmLength: dbl(),
-    muscleRecruitmentScore: dbl(),
-    peakMuscleTension: dbl(),
-    percentMvc: dbl(),
-    computedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objDeviceVerification = defineObject({
-  apiName: "DeviceVerification",
-  displayName: "Device Verification",
-  pluralDisplayName: "Device Verifications",
-  description: "A verification run targeting a specific device or browser environment, confirming WebGPU/WebGL rendering and simulation fidelity.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    devicePlatform: str(),
-    verificationScript: str(),
-    passRate: dbl(),
-    isPassed: bool(),
-    ranAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkSessionProducesEvidence = defineLink({
-  apiName: "sessionProducesEvidence",
+export const linkPostureProducesChain = defineLink({
+  apiName: "postureProducesChain",
   one: {
-    object: objPostureSession,
+    object: objSujiPosture,
+    metadata: {
+      apiName: "posture",
+      displayName: "posture",
+      pluralDisplayName: "posture",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKinematicChain,
+    metadata: {
+      apiName: "chains",
+      displayName: "chains",
+      pluralDisplayName: "chains",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkChainYieldsLoad = defineLink({
+  apiName: "chainYieldsLoad",
+  one: {
+    object: objKinematicChain,
+    metadata: {
+      apiName: "chain",
+      displayName: "chain",
+      pluralDisplayName: "chain",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCervicalLoad,
+    metadata: {
+      apiName: "loads",
+      displayName: "loads",
+      pluralDisplayName: "loads",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkChainDrivesRecruitment = defineLink({
+  apiName: "chainDrivesRecruitment",
+  one: {
+    object: objKinematicChain,
+    metadata: {
+      apiName: "chainViaChainDrivesRecruitment",
+      displayName: "chainViaChainDrivesRecruitment",
+      pluralDisplayName: "chainViaChainDrivesRecruitment",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMuscleRecruitment,
+    metadata: {
+      apiName: "recruitments",
+      displayName: "recruitments",
+      pluralDisplayName: "recruitments",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRecruitmentAccumulatesDose = defineLink({
+  apiName: "recruitmentAccumulatesDose",
+  one: {
+    object: objMuscleRecruitment,
+    metadata: {
+      apiName: "recruitment",
+      displayName: "recruitment",
+      pluralDisplayName: "recruitment",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStrainDose,
+    metadata: {
+      apiName: "doses",
+      displayName: "doses",
+      pluralDisplayName: "doses",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPostureValidatedByEvidence = defineLink({
+  apiName: "postureValidatedByEvidence",
+  one: {
+    object: objSujiPosture,
+    metadata: {
+      apiName: "postureViaPostureValidatedByEvidence",
+      displayName: "postureViaPostureValidatedByEvidence",
+      pluralDisplayName: "postureViaPostureValidatedByEvidence",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objEvidenceArtifact,
     metadata: {
       apiName: "evidenceArtifacts",
       displayName: "evidenceArtifacts",
@@ -232,121 +392,142 @@ export const linkSessionProducesEvidence = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objEvidenceArtifact,
-    metadata: {
-      apiName: "sourceSession",
-      displayName: "sourceSession",
-      pluralDisplayName: "sourceSession",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProfileDefinesTask = defineLink({
-  apiName: "profileDefinesTask",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sujiPostureLoadToRepositoryAnchor",
   one: {
-    object: objSimulationProfile,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "taskDefinitions",
-      displayName: "taskDefinitions",
-      pluralDisplayName: "taskDefinitions",
+      apiName: "sujiPostureLoadGovernedRecords",
+      displayName: "sujiPostureLoadGovernedRecords",
+      pluralDisplayName: "sujiPostureLoadGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTaskDefinition,
+    object: objSujiPosture,
     metadata: {
-      apiName: "parentProfile",
-      displayName: "parentProfile",
-      pluralDisplayName: "parentProfile",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkSessionYieldsLoad = defineLink({
-  apiName: "sessionYieldsLoad",
+export const linkToCanonicalParent = defineLink({
+  apiName: "sujiPostureLoadToCanonicalParent",
   one: {
-    object: objPostureSession,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "loadCalculations",
-      displayName: "loadCalculations",
-      pluralDisplayName: "loadCalculations",
+      apiName: "sujiPostureLoadDomainItems",
+      displayName: "sujiPostureLoadDomainItems",
+      pluralDisplayName: "sujiPostureLoadDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objLoadCalculation,
+    object: objSujiPosture,
     metadata: {
-      apiName: "sourceSession",
-      displayName: "sourceSession",
-      pluralDisplayName: "sourceSession",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const linkTaskTriggersVerification = defineLink({
-  apiName: "taskTriggersVerification",
-  one: {
-    object: objTaskDefinition,
-    metadata: {
-      apiName: "deviceVerifications",
-      displayName: "deviceVerifications",
-      pluralDisplayName: "deviceVerifications",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDeviceVerification,
-    metadata: {
-      apiName: "sourceTask",
-      displayName: "sourceTask",
-      pluralDisplayName: "sourceTask",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkProfileGovernsSession = defineLink({
-  apiName: "profileGovernsSession",
-  one: {
-    object: objSimulationProfile,
-    metadata: {
-      apiName: "postureSessions",
-      displayName: "postureSessions",
-      pluralDisplayName: "postureSessions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPostureSession,
-    metadata: {
-      apiName: "governingProfile",
-      displayName: "governingProfile",
-      pluralDisplayName: "governingProfile",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const actionRunPostureAnalysis = defineCreateObjectAction({
-  objectType: objPostureSession,
-  apiName: "run-posture-analysis",
-  displayName: "Run Posture Analysis",
-  description: "Initiates a new posture analysis session by applying joint angles through the suji physics pipeline (forward kinematics, RNEA, muscle recruitment).",
+export const actionRegisterPosture = defineCreateObjectAction({
+  objectType: objSujiPosture,
+  apiName: "register-posture",
+  displayName: "Register Posture",
+  description: "Create a new SujiPosture record from a joint-angle configuration, optionally linking to a source profile.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sessionLabel: reqStr(),
+    postureLabel: reqStr(),
     jointAngles: reqStr(),
-    neckCompressionLoad: reqDbl(),
+    sourceProfile: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionComputeKinematicChain = defineCreateObjectAction({
+  objectType: objKinematicChain,
+  apiName: "compute-kinematic-chain",
+  displayName: "Compute Kinematic Chain",
+  description: "Run forward kinematics (suji.methods.pose) on a registered posture to produce a 3D segment arrangement.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    sourcePostureId: reqStr(),
+    segmentCount: reqInt(),
+    computedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSolveCervicalLoad = defineCreateObjectAction({
+  objectType: objCervicalLoad,
+  apiName: "solve-cervical-load",
+  displayName: "Solve Cervical Load",
+  description: "Execute static inverse dynamics (RNEA gravity term) on a kinematic chain and validate against Hansraj 2014.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    chainId: reqStr(),
+    compressionForceN: reqDbl(),
+    hansrajRatio: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunMuscleRecruitment = defineCreateObjectAction({
+  objectType: objMuscleRecruitment,
+  apiName: "run-muscle-recruitment",
+  displayName: "Run Muscle Recruitment",
+  description: "Distribute load across antagonist pairs via Crowninshield-Brand and compute Hill-type tension and %MVC.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    chainId: reqStr(),
+    muscleGroupName: reqStr(),
+    tensionN: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAccumulateStrainDose = defineCreateObjectAction({
+  objectType: objStrainDose,
+  apiName: "accumulate-strain-dose",
+  displayName: "Accumulate Strain Dose",
+  description: "Apply the power-law dose model over a specified work duration to a muscle recruitment result.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    recruitmentId: reqStr(),
+    workHours: reqDbl(),
+    doseValue: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -359,70 +540,13 @@ export const actionCaptureEvidence = defineCreateObjectAction({
   objectType: objEvidenceArtifact,
   apiName: "capture-evidence",
   displayName: "Capture Evidence",
-  description: "Records a verification artifact (JSON results, screen capture, or check log) from a completed analysis run.",
+  description: "Record a verification artifact (JSON check, screenshot, or manifest) linked to a posture run.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    artifactPath: reqStr(),
     artifactType: reqStr(),
-    filePath: reqStr(),
-    captureTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateSimulationProfile = defineCreateObjectAction({
-  objectType: objSimulationProfile,
-  apiName: "activate-simulation-profile",
-  displayName: "Activate Simulation Profile",
-  description: "Enables a simulation profile and its associated cron jobs for automated posture analysis scheduling.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    profileName: reqStr(),
-    itonamiConfig: reqStr(),
-    yakuwariConfig: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateTaskDefinition = defineCreateObjectAction({
-  objectType: objTaskDefinition,
-  apiName: "validate-task-definition",
-  displayName: "Validate Task Definition",
-  description: "Checks a task definition for required posture parameters and flags invalid configurations such as missing joint angles.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    taskLabel: reqStr(),
-    taskPayload: reqStr(),
-    isInvalid: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionExecuteDeviceVerification = defineCreateObjectAction({
-  objectType: objDeviceVerification,
-  apiName: "execute-device-verification",
-  displayName: "Execute Device Verification",
-  description: "Runs a device-specific verification script to confirm WebGPU rendering fidelity and simulation correctness on the target platform.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    devicePlatform: reqStr(),
-    verificationScript: reqStr(),
-    passRate: reqDbl(),
+    postureId: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

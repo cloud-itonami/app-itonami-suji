@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SimulationProfile } from './SimulationProfile.js';
-import type { DeviceVerification } from './DeviceVerification.js';
+import type { MuscleRecruitment } from './MuscleRecruitment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,32 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TaskDefinition {
+export namespace StrainDose {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'computedAt'
     | 'createdAt'
+    | 'doseValue'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isInvalid'
-    | 'lastRunAt'
-    | 'taskLabel'
-    | 'taskPayload'
+    | 'ontologyVerificationState'
+    | 'recruitmentId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workHours';
 
   export interface Links {
-    readonly deviceVerifications: DeviceVerification.ObjectSet;
-    readonly parentProfile: $SingleLinkAccessor<SimulationProfile>;
+    readonly doses: $SingleLinkAccessor<MuscleRecruitment>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputedAt'
+     */
+    readonly computedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DoseValue'
+     */
+    readonly doseValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -69,27 +88,21 @@ export namespace TaskDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'IsInvalid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isInvalid: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'RecruitmentId'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly recruitmentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskLabel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly taskLabel: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TaskPayload'
-     */
-    readonly taskPayload: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,38 +115,44 @@ export namespace TaskDefinition {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkHours'
+     */
+    readonly workHours: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TaskDefinition, TaskDefinition.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<StrainDose, StrainDose.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TaskDefinition.Props = keyof TaskDefinition.Props,
-  > = $Osdk.Instance<TaskDefinition, OPTIONS, K>;
+    K extends keyof StrainDose.Props = keyof StrainDose.Props,
+  > = $Osdk.Instance<StrainDose, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TaskDefinition.Props = keyof TaskDefinition.Props,
+    K extends keyof StrainDose.Props = keyof StrainDose.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TaskDefinition extends $ObjectTypeDefinition {
+export interface StrainDose extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TaskDefinition';
+  apiName: 'StrainDose';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TaskDefinition.ObjectSet;
-    props: TaskDefinition.Props;
-    linksType: TaskDefinition.Links;
-    strictProps: TaskDefinition.StrictProps;
+    objectSet: StrainDose.ObjectSet;
+    props: StrainDose.Props;
+    linksType: StrainDose.Links;
+    strictProps: StrainDose.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'TaskDefinition';
-    description: 'A discrete task specification within a simulation profile, defining posture scenarios or validation checks to execute.';
-    displayName: 'Task Definition';
+    apiName: 'StrainDose';
+    description: 'Cumulative dose of mechanical strain over a working period, computed via the power-law model (suji.methods.strain).';
+    displayName: 'Strain Dose';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,14 +160,13 @@ export interface TaskDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deviceVerifications: $ObjectMetadata.Link<DeviceVerification, true>;
-      parentProfile: $ObjectMetadata.Link<SimulationProfile, false>;
+      doses: $ObjectMetadata.Link<MuscleRecruitment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +175,27 @@ export interface TaskDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputedAt'
+       */
+      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DoseValue'
+       */
+      doseValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,27 +223,21 @@ export interface TaskDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsInvalid'
+       *   display name: 'OntologyVerificationState'
        */
-      isInvalid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'RecruitmentId'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      recruitmentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskLabel'
+       *   display name: 'RepositoryAnchorId'
        */
-      taskLabel: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TaskPayload'
-       */
-      taskPayload: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,8 +250,14 @@ export interface TaskDefinition extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkHours'
+       */
+      workHours: $PropertyDef<'double', 'nullable', 'single'>;
     };
-    rid: 'ri.TaskDefinition';
+    rid: 'ri.StrainDose';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -229,13 +265,13 @@ export interface TaskDefinition extends $ObjectTypeDefinition {
   };
 }
 
-export const TaskDefinition = {
+export const StrainDose = {
   type: 'object',
-  apiName: 'TaskDefinition',
+  apiName: 'StrainDose',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TaskDefinition',
+    rid: 'ri.StrainDose',
   },
-} satisfies TaskDefinition & { internalDoNotUseMetadata: { rid: string } } as TaskDefinition;
+} satisfies StrainDose & { internalDoNotUseMetadata: { rid: string } } as StrainDose;

@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-suji-v1",
   "ontologyApiName": "cloudItonamiAppItonamiSuji",
-  "ontologySha256": "e99c44d47ec940e71533232eb4613eeaf4b1eb260616a7fcb386fdcd4e3a3c7c",
-  "ontologyMetadataSha256": "e7b9649c9e8603dee2f698b7e66e080f1f89da6b945de51f3758e84096e53fce",
-  "sdkTreeSha256": "1d9fe6d4739cc1fa14625ae9f1609ec734d26a803ba5b5529c7fad0df7a24a1e",
-  "fileCount": 19,
+  "ontologySha256": "848ceaf8ebf1f6e3b1f3c656ec633de9299878ffa8b9bedcaea742bd1c11175f",
+  "ontologyMetadataSha256": "6c67d2088cb2a880bf5df210412d00a10cfd4684564a72eb977f40c1711010de",
+  "sdkTreeSha256": "bec536354c2f90586fe3e4f8faa416acf768f1de1ae61bffdba5c4bcdc48d7f4",
+  "fileCount": 22,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,31 +12,35 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "5a2f34306fe72fb81cc8d71632738aece48ca69bd3c5f8d0e0452d4fba4ad3d8"
+      "sha256": "5ce12dfe434a6af2e1b18c1d088eb826f6fd22864ff65aec7afa77d08a8ee7c5"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "afd4af3931d98c3afd3eec0eca75038a64e1b615ca5e4cfb754c2d12372be68e"
+      "sha256": "7f2a9aab62cef28c37acf796c6d39781fa8d193b3097a9b5c551a283dbf083a6"
     },
     {
-      "path": "sdk/ontology/actions/activateSimulationProfile.ts",
-      "sha256": "6f877fd41f4dfc67ce1462cd7f2a628830f7e9a2da6709173a6c556e134db248"
+      "path": "sdk/ontology/actions/accumulateStrainDose.ts",
+      "sha256": "4caa50fe7fef03ad3b985504676225ced6794c0a02a8724da8e0fcc5c99e38aa"
     },
     {
       "path": "sdk/ontology/actions/captureEvidence.ts",
-      "sha256": "ebbc58b68d69dadd9921a6778905b315429e0adc779ae27a2574f8143b444961"
+      "sha256": "38c0698d7e7a93dce6d932072ecef13b04697861ec63893a35751777941b2036"
     },
     {
-      "path": "sdk/ontology/actions/executeDeviceVerification.ts",
-      "sha256": "c6272d58667f1e2640687d00fcc06879bd0fca5aae3a2c41fff762a990107c45"
+      "path": "sdk/ontology/actions/computeKinematicChain.ts",
+      "sha256": "ea54220ea2a93b57c2b19e98a9de5f86cba46b2858cdbbc7209f0f46d6756ebc"
     },
     {
-      "path": "sdk/ontology/actions/runPostureAnalysis.ts",
-      "sha256": "876b375b62dcd4cc5fe66e8f4c70555132cf8ef255bf703592b392a7a6ceff87"
+      "path": "sdk/ontology/actions/registerPosture.ts",
+      "sha256": "f00eef9c923fc28763aad06a397baf0c8aa10247c2b88bd99fb141327824a9b8"
     },
     {
-      "path": "sdk/ontology/actions/validateTaskDefinition.ts",
-      "sha256": "dcc8de5aab01dde9bfd61d9c8c75a3f3789ff3b85b796f99cd1550f5d1b0c8f6"
+      "path": "sdk/ontology/actions/runMuscleRecruitment.ts",
+      "sha256": "ac4de03cd6e8210b29737cc35fa1249a73a2a67a4337d7140082605c69314732"
+    },
+    {
+      "path": "sdk/ontology/actions/solveCervicalLoad.ts",
+      "sha256": "edc0aacd909f6aac73f98504999218627be9e7a337596c94a4a636d65950e509"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +52,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "f0a29e42622b62df149fc3ad0e7579a98417f7e80a8baab583632ca53ec65627"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "c862e1b00f16834055119ef3d77a7e5be49b365017aaab5ead16b31b7dceb14e"
+      "sha256": "a20018d58d248baf7607a5ab6a467cf9650638b42c2097540809068dda85d88b"
     },
     {
-      "path": "sdk/ontology/objects/DeviceVerification.ts",
-      "sha256": "73925f2453aa21c780ed86b2f1129be6e050b22c5f73b0e55188f9a8dae7ec30"
+      "path": "sdk/ontology/objects/CervicalLoad.ts",
+      "sha256": "9767e8a10f4c9bf74e04d7995324dacf48749fc6f5b51ac429fb00398f9f97b6"
     },
     {
       "path": "sdk/ontology/objects/EvidenceArtifact.ts",
-      "sha256": "a46167b41e138cdfae645bbb8eaa2e77df0de50e4e1c97f9203d63bcac054ec0"
+      "sha256": "38b8fd4f3143d120596cbbce0606009c2132e7c3415eac5efcdeaac77c4ef80a"
     },
     {
-      "path": "sdk/ontology/objects/LoadCalculation.ts",
-      "sha256": "e37760f2c2e36e64808481de53f5d8b84e1a3cf42d0c37b80db683366a490c29"
+      "path": "sdk/ontology/objects/KinematicChain.ts",
+      "sha256": "184514b258d336038f5d444f38ee0c0cb0e5c4fcbc4e8d9e94a4e1e557c8a50d"
     },
     {
-      "path": "sdk/ontology/objects/PostureSession.ts",
-      "sha256": "6475f0ad75c25dab1274cad4cc2621d14560162ab60f381dd4d6033aa6772238"
+      "path": "sdk/ontology/objects/MuscleRecruitment.ts",
+      "sha256": "4e9e2769b9501fab73543c4117fb26155c5323def6c2b43f91d57b0a1a15dfdb"
     },
     {
-      "path": "sdk/ontology/objects/SimulationProfile.ts",
-      "sha256": "4195622383d9e0791297c732434ac65b372e614cd23aff54105e816efa4037a0"
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "47769cfcf2d96c067bb47516c966b2ed625a3379244c0d9199181acc94aaa0d4"
     },
     {
-      "path": "sdk/ontology/objects/TaskDefinition.ts",
-      "sha256": "2b1450cb9c3596b573aa3c0b68707156861986fc5f36a8dd5b75cfd1189161e7"
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "221c0f462d46162dc8561a9bf6152f4ebe3624a2c8ea62568d059e5aa511b320"
+    },
+    {
+      "path": "sdk/ontology/objects/StrainDose.ts",
+      "sha256": "4e851a5cd714ba2208fc067f0d7eeec2ae19ec546ed7b3991c41a730b8bcd1c4"
+    },
+    {
+      "path": "sdk/ontology/objects/SujiPosture.ts",
+      "sha256": "390cf586789e65fdcb29b946cce7e654f9220bd21805317847e30634bfc5e234"
     },
     {
       "path": "sdk/ontology/queries.ts",

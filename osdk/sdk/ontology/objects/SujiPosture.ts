@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PostureSession } from './PostureSession.js';
+import type { KinematicChain } from './KinematicChain.js';
+import type { EvidenceArtifact } from './EvidenceArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +18,36 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace LoadCalculation {
+export namespace SujiPosture {
   export type PropertyKeys =
-    | 'computedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'momentArmLength'
-    | 'muscleRecruitmentScore'
-    | 'peakMuscleTension'
-    | 'percentMvc'
+    | 'jointAngles'
+    | 'ontologyVerificationState'
+    | 'postureLabel'
+    | 'repositoryAnchorId'
+    | 'sourceProfile'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceSession: $SingleLinkAccessor<PostureSession>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly posture: KinematicChain.ObjectSet;
+    readonly postureViaPostureValidatedByEvidence: EvidenceArtifact.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly computedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +81,33 @@ export namespace LoadCalculation {
     /**
      *   property status: active
      *
-     *   display name: 'MomentArmLength'
+     *   display name: 'JointAngles'
      */
-    readonly momentArmLength: $PropType['double'] | undefined;
+    readonly jointAngles: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MuscleRecruitmentScore'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly muscleRecruitmentScore: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeakMuscleTension'
+     *   display name: 'PostureLabel'
      */
-    readonly peakMuscleTension: $PropType['double'] | undefined;
+    readonly postureLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PercentMvc'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly percentMvc: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceProfile'
+     */
+    readonly sourceProfile: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +123,35 @@ export namespace LoadCalculation {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<LoadCalculation, LoadCalculation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<SujiPosture, SujiPosture.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LoadCalculation.Props = keyof LoadCalculation.Props,
-  > = $Osdk.Instance<LoadCalculation, OPTIONS, K>;
+    K extends keyof SujiPosture.Props = keyof SujiPosture.Props,
+  > = $Osdk.Instance<SujiPosture, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof LoadCalculation.Props = keyof LoadCalculation.Props,
+    K extends keyof SujiPosture.Props = keyof SujiPosture.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface LoadCalculation extends $ObjectTypeDefinition {
+export interface SujiPosture extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'LoadCalculation';
+  apiName: 'SujiPosture';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: LoadCalculation.ObjectSet;
-    props: LoadCalculation.Props;
-    linksType: LoadCalculation.Links;
-    strictProps: LoadCalculation.StrictProps;
+    objectSet: SujiPosture.ObjectSet;
+    props: SujiPosture.Props;
+    linksType: SujiPosture.Links;
+    strictProps: SujiPosture.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'LoadCalculation';
-    description: 'A computed load result from the suji physics pipeline, capturing moment arms, muscle recruitment, and Hill-type tension values.';
-    displayName: 'Load Calculation';
+    apiName: 'SujiPosture';
+    description: 'A named joint-angle configuration representing a specific body posture fed into the forward-kinematics chain.';
+    displayName: 'Posture Configuration';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +159,16 @@ export interface LoadCalculation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceSession: $ObjectMetadata.Link<PostureSession, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      posture: $ObjectMetadata.Link<KinematicChain, true>;
+      postureViaPostureValidatedByEvidence: $ObjectMetadata.Link<EvidenceArtifact, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +177,9 @@ export interface LoadCalculation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +213,33 @@ export interface LoadCalculation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MomentArmLength'
+       *   display name: 'JointAngles'
        */
-      momentArmLength: $PropertyDef<'double', 'nullable', 'single'>;
+      jointAngles: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MuscleRecruitmentScore'
+       *   display name: 'OntologyVerificationState'
        */
-      muscleRecruitmentScore: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeakMuscleTension'
+       *   display name: 'PostureLabel'
        */
-      peakMuscleTension: $PropertyDef<'double', 'nullable', 'single'>;
+      postureLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PercentMvc'
+       *   display name: 'RepositoryAnchorId'
        */
-      percentMvc: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceProfile'
+       */
+      sourceProfile: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +253,7 @@ export interface LoadCalculation extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.LoadCalculation';
+    rid: 'ri.SujiPosture';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +261,13 @@ export interface LoadCalculation extends $ObjectTypeDefinition {
   };
 }
 
-export const LoadCalculation = {
+export const SujiPosture = {
   type: 'object',
-  apiName: 'LoadCalculation',
+  apiName: 'SujiPosture',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.LoadCalculation',
+    rid: 'ri.SujiPosture',
   },
-} satisfies LoadCalculation & { internalDoNotUseMetadata: { rid: string } } as LoadCalculation;
+} satisfies SujiPosture & { internalDoNotUseMetadata: { rid: string } } as SujiPosture;

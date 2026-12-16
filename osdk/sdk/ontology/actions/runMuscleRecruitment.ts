@@ -8,9 +8,27 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace validateTaskDefinition {
+export namespace runMuscleRecruitment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    chainId: {
+      displayName: 'ChainId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    computedAt: {
+      displayName: 'ComputedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,29 +59,35 @@ export namespace validateTaskDefinition {
       nullable: false;
       type: 'string';
     };
-    isInvalid: {
-      displayName: 'IsInvalid';
+    muscleGroupName: {
+      displayName: 'MuscleGroupName';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'string';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    taskLabel: {
-      displayName: 'TaskLabel';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    taskPayload: {
-      displayName: 'TaskPayload';
+    percentMvc: {
+      displayName: 'PercentMvc';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    tensionN: {
+      displayName: 'TensionN';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +104,15 @@ export namespace validateTaskDefinition {
   };
 
   /**
-   * Checks a task definition for required posture parameters and flags invalid configurations such as missing joint angles.
+   * Distribute load across antagonist pairs via Crowninshield-Brand and compute Hill-type tension and %MVC.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chainId: ActionParam.PrimitiveType<'string'>;
+
+    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +123,15 @@ export namespace validateTaskDefinition {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isInvalid: ActionParam.PrimitiveType<'boolean'>;
+    readonly muscleGroupName: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taskLabel: ActionParam.PrimitiveType<'string'>;
+    readonly percentMvc?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly taskPayload: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly tensionN: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,67 +141,71 @@ export namespace validateTaskDefinition {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Checks a task definition for required posture parameters and flags invalid configurations such as missing joint angles.
+     * Distribute load across antagonist pairs via Crowninshield-Brand and compute Hill-type tension and %MVC.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: validateTaskDefinition.Params,
+      args: runMuscleRecruitment.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<validateTaskDefinition.Params>,
+      args: ReadonlyArray<runMuscleRecruitment.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Checks a task definition for required posture parameters and flags invalid configurations such as missing joint angles.
+ * Distribute load across antagonist pairs via Crowninshield-Brand and compute Hill-type tension and %MVC.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} chainId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isInvalid
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
- * @param {ActionParam.PrimitiveType<"string">} taskLabel
- * @param {ActionParam.PrimitiveType<"string">} taskPayload
+ * @param {ActionParam.PrimitiveType<"string">} muscleGroupName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [percentMvc]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} tensionN
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface validateTaskDefinition extends ActionDefinition<validateTaskDefinition.Signatures> {
+export interface runMuscleRecruitment extends ActionDefinition<runMuscleRecruitment.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'validateTaskDefinition';
-    description: 'Checks a task definition for required posture parameters and flags invalid configurations such as missing joint angles.';
-    displayName: 'Validate Task Definition';
+    apiName: 'runMuscleRecruitment';
+    description: 'Distribute load across antagonist pairs via Crowninshield-Brand and compute Hill-type tension and %MVC.';
+    displayName: 'Run Muscle Recruitment';
     modifiedEntities: {
-      TaskDefinition: {
+      MuscleRecruitment: {
         created: true;
         modified: false;
       };
     };
-    parameters: validateTaskDefinition.ParamsDefinition;
-    rid: 'ri.action.validate-task-definition';
+    parameters: runMuscleRecruitment.ParamsDefinition;
+    rid: 'ri.action.run-muscle-recruitment';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'validate-task-definition';
+    unsanitizedApiName: 'run-muscle-recruitment';
 
-    signatures: validateTaskDefinition.Signatures;
+    signatures: runMuscleRecruitment.Signatures;
   };
-  apiName: 'validateTaskDefinition';
+  apiName: 'runMuscleRecruitment';
   type: 'action';
-  unsanitizedApiName: 'validate-task-definition';
+  unsanitizedApiName: 'run-muscle-recruitment';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const validateTaskDefinition: validateTaskDefinition = {
-  apiName: 'validateTaskDefinition',
+export const runMuscleRecruitment: runMuscleRecruitment = {
+  apiName: 'runMuscleRecruitment',
   type: 'action',
-  unsanitizedApiName: 'validate-task-definition',
+  unsanitizedApiName: 'run-muscle-recruitment',
   osdkMetadata: $osdkMetadata,
 };

@@ -1,9 +1,10 @@
 export {
-  activateSimulationProfile,
+  accumulateStrainDose,
   captureEvidence,
-  executeDeviceVerification,
-  runPostureAnalysis,
-  validateTaskDefinition,
+  computeKinematicChain,
+  registerPosture,
+  runMuscleRecruitment,
+  solveCervicalLoad,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -11,12 +12,14 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  DeviceVerification,
+  CervicalLoad,
   EvidenceArtifact,
-  LoadCalculation,
-  PostureSession,
-  SimulationProfile,
-  TaskDefinition,
+  RepositoryAnchor,
+  KinematicChain,
+  MuscleRecruitment,
+  SekaiShushuDomain,
+  StrainDose,
+  SujiPosture,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
