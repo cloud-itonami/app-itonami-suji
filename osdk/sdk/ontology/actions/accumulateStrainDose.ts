@@ -8,14 +8,32 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace runPostureAnalysis {
+export namespace accumulateStrainDose {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    computedAt: {
+      displayName: 'ComputedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    doseValue: {
+      displayName: 'DoseValue';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,29 +59,23 @@ export namespace runPostureAnalysis {
       nullable: false;
       type: 'string';
     };
-    jointAngles: {
-      displayName: 'JointAngles';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    neckCompressionLoad: {
-      displayName: 'NeckCompressionLoad';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    sessionLabel: {
-      displayName: 'SessionLabel';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    totalStrainDose: {
-      displayName: 'TotalStrainDose';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    recruitmentId: {
+      displayName: 'RecruitmentId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,13 +89,25 @@ export namespace runPostureAnalysis {
       nullable: false;
       type: 'string';
     };
+    workHours: {
+      displayName: 'WorkHours';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
   };
 
   /**
-   * Initiates a new posture analysis session by applying joint angles through the suji physics pipeline (forward kinematics, RNEA, muscle recruitment).
+   * Apply the power-law dose model over a specified work duration to a muscle recruitment result.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly doseValue: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,83 +117,86 @@ export namespace runPostureAnalysis {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly jointAngles: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly neckCompressionLoad: ActionParam.PrimitiveType<'double'>;
+    readonly recruitmentId: ActionParam.PrimitiveType<'string'>;
 
-    readonly sessionLabel: ActionParam.PrimitiveType<'string'>;
-
-    readonly totalStrainDose?: ActionParam.PrimitiveType<'double'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workHours: ActionParam.PrimitiveType<'double'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new posture analysis session by applying joint angles through the suji physics pipeline (forward kinematics, RNEA, muscle recruitment).
+     * Apply the power-law dose model over a specified work duration to a muscle recruitment result.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: runPostureAnalysis.Params,
+      args: accumulateStrainDose.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<runPostureAnalysis.Params>,
+      args: ReadonlyArray<accumulateStrainDose.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Initiates a new posture analysis session by applying joint angles through the suji physics pipeline (forward kinematics, RNEA, muscle recruitment).
+ * Apply the power-law dose model over a specified work duration to a muscle recruitment result.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} doseValue
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} jointAngles
- * @param {ActionParam.PrimitiveType<"double">} neckCompressionLoad
- * @param {ActionParam.PrimitiveType<"string">} sessionLabel
- * @param {ActionParam.PrimitiveType<"double">} [totalStrainDose]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} recruitmentId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"double">} workHours
  */
-export interface runPostureAnalysis extends ActionDefinition<runPostureAnalysis.Signatures> {
+export interface accumulateStrainDose extends ActionDefinition<accumulateStrainDose.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'runPostureAnalysis';
-    description: 'Initiates a new posture analysis session by applying joint angles through the suji physics pipeline (forward kinematics, RNEA, muscle recruitment).';
-    displayName: 'Run Posture Analysis';
+    apiName: 'accumulateStrainDose';
+    description: 'Apply the power-law dose model over a specified work duration to a muscle recruitment result.';
+    displayName: 'Accumulate Strain Dose';
     modifiedEntities: {
-      PostureSession: {
+      StrainDose: {
         created: true;
         modified: false;
       };
     };
-    parameters: runPostureAnalysis.ParamsDefinition;
-    rid: 'ri.action.run-posture-analysis';
+    parameters: accumulateStrainDose.ParamsDefinition;
+    rid: 'ri.action.accumulate-strain-dose';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'run-posture-analysis';
+    unsanitizedApiName: 'accumulate-strain-dose';
 
-    signatures: runPostureAnalysis.Signatures;
+    signatures: accumulateStrainDose.Signatures;
   };
-  apiName: 'runPostureAnalysis';
+  apiName: 'accumulateStrainDose';
   type: 'action';
-  unsanitizedApiName: 'run-posture-analysis';
+  unsanitizedApiName: 'accumulate-strain-dose';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const runPostureAnalysis: runPostureAnalysis = {
-  apiName: 'runPostureAnalysis',
+export const accumulateStrainDose: accumulateStrainDose = {
+  apiName: 'accumulateStrainDose',
   type: 'action',
-  unsanitizedApiName: 'run-posture-analysis',
+  unsanitizedApiName: 'accumulate-strain-dose',
   osdkMetadata: $osdkMetadata,
 };

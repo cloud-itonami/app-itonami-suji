@@ -1,16 +1,34 @@
 {
   "actionTypes": {
-    "activate-simulation-profile": {
-      "apiName": "activate-simulation-profile",
-      "description": "Enables a simulation profile and its associated cron jobs for automated posture analysis scheduling.",
-      "displayName": "Activate Simulation Profile",
+    "accumulate-strain-dose": {
+      "apiName": "accumulate-strain-dose",
+      "description": "Apply the power-law dose model over a specified work duration to a muscle recruitment result.",
+      "displayName": "Accumulate Strain Dose",
       "operations": [
         {
-          "objectTypeApiName": "SimulationProfile",
+          "objectTypeApiName": "StrainDose",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,13 +38,13 @@
           "required": true,
           "typeClasses": []
         },
-        "cronJobCount": {
+        "doseValue": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "CronJobCount",
-          "required": false,
+          "displayName": "DoseValue",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -109,31 +127,31 @@
             }
           }
         },
-        "isActive": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "itonamiConfig": {
+        "recruitmentId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ItonamiConfig",
+          "displayName": "RecruitmentId",
           "required": true,
           "typeClasses": []
         },
-        "profileName": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProfileName",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -154,22 +172,22 @@
           "required": true,
           "typeClasses": []
         },
-        "yakuwariConfig": {
+        "workHours": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "YakuwariConfig",
+          "displayName": "WorkHours",
           "required": true,
           "typeClasses": []
         }
       },
-      "rid": "ri.action.activate-simulation-profile",
+      "rid": "ri.action.accumulate-strain-dose",
       "status": "ACTIVE"
     },
     "capture-evidence": {
       "apiName": "capture-evidence",
-      "description": "Records a verification artifact (JSON results, screen capture, or check log) from a completed analysis run.",
+      "description": "Record a verification artifact (JSON check, screenshot, or manifest) linked to a posture run.",
       "displayName": "Capture Evidence",
       "operations": [
         {
@@ -178,6 +196,15 @@
         }
       ],
       "parameters": {
+        "artifactPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArtifactPath",
+          "required": true,
+          "typeClasses": []
+        },
         "artifactType": {
           "dataType": {
             "type": "string"
@@ -187,13 +214,22 @@
           "required": true,
           "typeClasses": []
         },
-        "captureTimestamp": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capturedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CaptureTimestamp",
-          "required": true,
+          "displayName": "CapturedAt",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -250,15 +286,6 @@
             }
           }
         },
-        "filePath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FilePath",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -294,12 +321,30 @@
             }
           }
         },
-        "isVerified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "postureId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PostureId",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -319,38 +364,56 @@
           "description": "",
           "displayName": "ValidationDigest",
           "required": true,
+          "typeClasses": []
+        },
+        "validationPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ValidationPassed",
+          "required": false,
           "typeClasses": []
         }
       },
       "rid": "ri.action.capture-evidence",
       "status": "ACTIVE"
     },
-    "execute-device-verification": {
-      "apiName": "execute-device-verification",
-      "description": "Runs a device-specific verification script to confirm WebGPU rendering fidelity and simulation correctness on the target platform.",
-      "displayName": "Execute Device Verification",
+    "compute-kinematic-chain": {
+      "apiName": "compute-kinematic-chain",
+      "description": "Run forward kinematics (suji.methods.pose) on a registered posture to produce a 3D segment arrangement.",
+      "displayName": "Compute Kinematic Chain",
       "operations": [
         {
-          "objectTypeApiName": "DeviceVerification",
+          "objectTypeApiName": "KinematicChain",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "devicePlatform": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DevicePlatform",
           "required": true,
           "typeClasses": []
         },
@@ -434,31 +497,40 @@
             }
           }
         },
-        "isPassed": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsPassed",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "passRate": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PassRate",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "segmentCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "SegmentCount",
           "required": true,
           "typeClasses": []
         },
-        "ranAt": {
+        "sourcePostureId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RanAt",
-          "required": false,
+          "displayName": "SourcePostureId",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -478,31 +550,31 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verificationScript": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VerificationScript",
-          "required": true,
-          "typeClasses": []
         }
       },
-      "rid": "ri.action.execute-device-verification",
+      "rid": "ri.action.compute-kinematic-chain",
       "status": "ACTIVE"
     },
-    "run-posture-analysis": {
-      "apiName": "run-posture-analysis",
-      "description": "Initiates a new posture analysis session by applying joint angles through the suji physics pipeline (forward kinematics, RNEA, muscle recruitment).",
-      "displayName": "Run Posture Analysis",
+    "register-posture": {
+      "apiName": "register-posture",
+      "description": "Create a new SujiPosture record from a joint-angle configuration, optionally linking to a source profile.",
+      "displayName": "Register Posture",
       "operations": [
         {
-          "objectTypeApiName": "PostureSession",
+          "objectTypeApiName": "SujiPosture",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,31 +673,40 @@
           "required": true,
           "typeClasses": []
         },
-        "neckCompressionLoad": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "NeckCompressionLoad",
-          "required": true,
-          "typeClasses": []
-        },
-        "sessionLabel": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SessionLabel",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "postureLabel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PostureLabel",
           "required": true,
           "typeClasses": []
         },
-        "totalStrainDose": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TotalStrainDose",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "sourceProfile": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceProfile",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -647,20 +728,47 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.run-posture-analysis",
+      "rid": "ri.action.register-posture",
       "status": "ACTIVE"
     },
-    "validate-task-definition": {
-      "apiName": "validate-task-definition",
-      "description": "Checks a task definition for required posture parameters and flags invalid configurations such as missing joint angles.",
-      "displayName": "Validate Task Definition",
+    "run-muscle-recruitment": {
+      "apiName": "run-muscle-recruitment",
+      "description": "Distribute load across antagonist pairs via Crowninshield-Brand and compute Hill-type tension and %MVC.",
+      "displayName": "Run Muscle Recruitment",
       "operations": [
         {
-          "objectTypeApiName": "TaskDefinition",
+          "objectTypeApiName": "MuscleRecruitment",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chainId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChainId",
+          "required": true,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -750,39 +858,48 @@
             }
           }
         },
-        "isInvalid": {
+        "muscleGroupName": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsInvalid",
+          "displayName": "MuscleGroupName",
           "required": true,
           "typeClasses": []
         },
-        "lastRunAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastRunAt",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "taskLabel": {
+        "percentMvc": {
           "dataType": {
-            "type": "string"
+            "type": "double"
           },
           "description": "",
-          "displayName": "TaskLabel",
-          "required": true,
+          "displayName": "PercentMvc",
+          "required": false,
           "typeClasses": []
         },
-        "taskPayload": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TaskPayload",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "tensionN": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TensionN",
           "required": true,
           "typeClasses": []
         },
@@ -805,123 +922,300 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.validate-task-definition",
+      "rid": "ri.action.run-muscle-recruitment",
+      "status": "ACTIVE"
+    },
+    "solve-cervical-load": {
+      "apiName": "solve-cervical-load",
+      "description": "Execute static inverse dynamics (RNEA gravity term) on a kinematic chain and validate against Hansraj 2014.",
+      "displayName": "Solve Cervical Load",
+      "operations": [
+        {
+          "objectTypeApiName": "CervicalLoad",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chainId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChainId",
+          "required": true,
+          "typeClasses": []
+        },
+        "compressionForceN": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CompressionForceN",
+          "required": true,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "hansrajRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "HansrajRatio",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.solve-cervical-load",
       "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-suji under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "DeviceVerification": {
+    "CervicalLoad": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,21 +1224,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceTask",
+          "apiName": "loads",
           "cardinality": "ONE",
-          "displayName": "sourceTask",
+          "displayName": "loads",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.TaskDefinition.task-triggers-verification.DeviceVerification",
-          "objectTypeApiName": "TaskDefinition",
+          "linkTypeRid": "ri.KinematicChain.chain-yields-load.CervicalLoad",
+          "objectTypeApiName": "KinematicChain",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "DeviceVerification",
+        "apiName": "CervicalLoad",
         "datasources": [],
-        "description": "A verification run targeting a specific device or browser environment, confirming WebGPU/WebGL rendering and simulation fidelity.",
-        "displayName": "Device Verification",
+        "description": "Computed cervical-spine compression force derived from static inverse dynamics (RNEA gravity term) validated against Hansraj 2014.",
+        "displayName": "Cervical Compression Load",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -953,24 +1247,60 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.DeviceVerification.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CervicalLoad.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "devicePlatform": {
+          "chainId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DevicePlatform",
-            "rid": "ri.DeviceVerification.devicePlatform",
+            "displayName": "ChainId",
+            "rid": "ri.CervicalLoad.chainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compressionForceN": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CompressionForceN",
+            "rid": "ri.CervicalLoad.compressionForceN",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.CervicalLoad.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.CervicalLoad.createdAt",
             "status": {
               "type": "active"
             },
@@ -982,7 +1312,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.DeviceVerification.egressPermitted",
+            "rid": "ri.CervicalLoad.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -994,7 +1324,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.DeviceVerification.entityId",
+            "rid": "ri.CervicalLoad.entityId",
             "status": {
               "type": "active"
             },
@@ -1006,7 +1336,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.DeviceVerification.executionMode",
+            "rid": "ri.CervicalLoad.executionMode",
             "status": {
               "type": "active"
             },
@@ -1018,43 +1348,43 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.DeviceVerification.governanceStatus",
+            "rid": "ri.CervicalLoad.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPassed": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPassed",
-            "rid": "ri.DeviceVerification.isPassed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "passRate": {
+          "hansrajRatio": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "PassRate",
-            "rid": "ri.DeviceVerification.passRate",
+            "displayName": "HansrajRatio",
+            "rid": "ri.CervicalLoad.hansrajRatio",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ranAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RanAt",
-            "rid": "ri.DeviceVerification.ranAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CervicalLoad.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CervicalLoad.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1066,7 +1396,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.DeviceVerification.updatedAt",
+            "rid": "ri.CervicalLoad.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1078,19 +1408,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.DeviceVerification.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "verificationScript": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VerificationScript",
-            "rid": "ri.DeviceVerification.verificationScript",
+            "rid": "ri.CervicalLoad.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1098,7 +1416,7 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.DeviceVerification",
+        "rid": "ri.CervicalLoad",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
@@ -1107,7 +1425,7 @@
     "EvidenceArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1116,12 +1434,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceSession",
+          "apiName": "evidenceArtifacts",
           "cardinality": "ONE",
-          "displayName": "sourceSession",
+          "displayName": "evidenceArtifacts",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PostureSession.session-produces-evidence.EvidenceArtifact",
-          "objectTypeApiName": "PostureSession",
+          "linkTypeRid": "ri.SujiPosture.posture-validated-by-evidence.EvidenceArtifact",
+          "objectTypeApiName": "SujiPosture",
           "status": "ACTIVE"
         }
       ],
@@ -1129,7 +1447,7 @@
         "aliases": [],
         "apiName": "EvidenceArtifact",
         "datasources": [],
-        "description": "A captured evidence file (JSON, PNG, or text) produced during a posture analysis run, used for verification and audit.",
+        "description": "A captured verification artifact (JSON check, screenshot, or manifest) produced by the bot or CI pipeline for a specific posture run.",
         "displayName": "Evidence Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1139,6 +1457,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "artifactPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArtifactPath",
+            "rid": "ri.EvidenceArtifact.artifactPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "artifactType": {
             "dataType": {
               "type": "string"
@@ -1151,12 +1481,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "captureTimestamp": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EvidenceArtifact.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capturedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CaptureTimestamp",
-            "rid": "ri.EvidenceArtifact.captureTimestamp",
+            "displayName": "CapturedAt",
+            "rid": "ri.EvidenceArtifact.capturedAt",
             "status": {
               "type": "active"
             },
@@ -1211,18 +1553,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "filePath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FilePath",
-            "rid": "ri.EvidenceArtifact.filePath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1235,12 +1565,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.EvidenceArtifact.isVerified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EvidenceArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "postureId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PostureId",
+            "rid": "ri.EvidenceArtifact.postureId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EvidenceArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1270,6 +1624,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "validationPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ValidationPassed",
+            "rid": "ri.EvidenceArtifact.validationPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.EvidenceArtifact",
@@ -1278,10 +1644,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "LoadCalculation": {
+    "KinematicChain": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1290,21 +1656,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceSession",
+          "apiName": "chains",
           "cardinality": "ONE",
-          "displayName": "sourceSession",
+          "displayName": "chains",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PostureSession.session-yields-load.LoadCalculation",
-          "objectTypeApiName": "PostureSession",
+          "linkTypeRid": "ri.SujiPosture.posture-produces-chain.KinematicChain",
+          "objectTypeApiName": "SujiPosture",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "chain",
+          "cardinality": "MANY",
+          "displayName": "chain",
+          "linkTypeRid": "ri.KinematicChain.chain-yields-load.CervicalLoad",
+          "objectTypeApiName": "CervicalLoad",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "chainViaChainDrivesRecruitment",
+          "cardinality": "MANY",
+          "displayName": "chainViaChainDrivesRecruitment",
+          "linkTypeRid": "ri.KinematicChain.chain-drives-recruitment.MuscleRecruitment",
+          "objectTypeApiName": "MuscleRecruitment",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "LoadCalculation",
+        "apiName": "KinematicChain",
         "datasources": [],
-        "description": "A computed load result from the suji physics pipeline, capturing moment arms, muscle recruitment, and Hill-type tension values.",
-        "displayName": "Load Calculation",
+        "description": "The 3D spatial arrangement produced by forward kinematics (suji.methods.pose) from a given posture.",
+        "displayName": "Kinematic Chain",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1313,12 +1695,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KinematicChain.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "computedAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "ComputedAt",
-            "rid": "ri.LoadCalculation.computedAt",
+            "rid": "ri.KinematicChain.computedAt",
             "status": {
               "type": "active"
             },
@@ -1330,7 +1724,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.LoadCalculation.createdAt",
+            "rid": "ri.KinematicChain.createdAt",
             "status": {
               "type": "active"
             },
@@ -1342,7 +1736,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.LoadCalculation.egressPermitted",
+            "rid": "ri.KinematicChain.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1354,7 +1748,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.LoadCalculation.entityId",
+            "rid": "ri.KinematicChain.entityId",
             "status": {
               "type": "active"
             },
@@ -1366,7 +1760,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.LoadCalculation.executionMode",
+            "rid": "ri.KinematicChain.executionMode",
             "status": {
               "type": "active"
             },
@@ -1378,43 +1772,249 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.LoadCalculation.governanceStatus",
+            "rid": "ri.KinematicChain.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "momentArmLength": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "MomentArmLength",
-            "rid": "ri.LoadCalculation.momentArmLength",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KinematicChain.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "muscleRecruitmentScore": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "MuscleRecruitmentScore",
-            "rid": "ri.LoadCalculation.muscleRecruitmentScore",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KinematicChain.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "peakMuscleTension": {
+          "segmentCount": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
-            "displayName": "PeakMuscleTension",
-            "rid": "ri.LoadCalculation.peakMuscleTension",
+            "displayName": "SegmentCount",
+            "rid": "ri.KinematicChain.segmentCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourcePostureId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourcePostureId",
+            "rid": "ri.KinematicChain.sourcePostureId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.KinematicChain.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.KinematicChain.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.KinematicChain",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "MuscleRecruitment": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "recruitments",
+          "cardinality": "ONE",
+          "displayName": "recruitments",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KinematicChain.chain-drives-recruitment.MuscleRecruitment",
+          "objectTypeApiName": "KinematicChain",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "recruitment",
+          "cardinality": "MANY",
+          "displayName": "recruitment",
+          "linkTypeRid": "ri.MuscleRecruitment.recruitment-accumulates-dose.StrainDose",
+          "objectTypeApiName": "StrainDose",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "MuscleRecruitment",
+        "datasources": [],
+        "description": "Load distribution across antagonist muscle pairs using the Crowninshield-Brand model, producing Hill-type tension and %MVC values.",
+        "displayName": "Muscle Recruitment",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MuscleRecruitment.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChainId",
+            "rid": "ri.MuscleRecruitment.chainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.MuscleRecruitment.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.MuscleRecruitment.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.MuscleRecruitment.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.MuscleRecruitment.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.MuscleRecruitment.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.MuscleRecruitment.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "muscleGroupName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MuscleGroupName",
+            "rid": "ri.MuscleRecruitment.muscleGroupName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MuscleRecruitment.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1426,7 +2026,31 @@
               "type": "double"
             },
             "displayName": "PercentMvc",
-            "rid": "ri.LoadCalculation.percentMvc",
+            "rid": "ri.MuscleRecruitment.percentMvc",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MuscleRecruitment.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tensionN": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TensionN",
+            "rid": "ri.MuscleRecruitment.tensionN",
             "status": {
               "type": "active"
             },
@@ -1438,7 +2062,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.LoadCalculation.updatedAt",
+            "rid": "ri.MuscleRecruitment.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1450,7 +2074,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.LoadCalculation.validationDigest",
+            "rid": "ri.MuscleRecruitment.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1458,16 +2082,16 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.LoadCalculation",
+        "rid": "ri.MuscleRecruitment",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "PostureSession": {
+    "StrainDose": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1476,37 +2100,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "evidenceArtifacts",
-          "cardinality": "MANY",
-          "displayName": "evidenceArtifacts",
-          "linkTypeRid": "ri.PostureSession.session-produces-evidence.EvidenceArtifact",
-          "objectTypeApiName": "EvidenceArtifact",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "loadCalculations",
-          "cardinality": "MANY",
-          "displayName": "loadCalculations",
-          "linkTypeRid": "ri.PostureSession.session-yields-load.LoadCalculation",
-          "objectTypeApiName": "LoadCalculation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "governingProfile",
+          "apiName": "doses",
           "cardinality": "ONE",
-          "displayName": "governingProfile",
+          "displayName": "doses",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SimulationProfile.profile-governs-session.PostureSession",
-          "objectTypeApiName": "SimulationProfile",
+          "linkTypeRid": "ri.MuscleRecruitment.recruitment-accumulates-dose.StrainDose",
+          "objectTypeApiName": "MuscleRecruitment",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "PostureSession",
+        "apiName": "StrainDose",
         "datasources": [],
-        "description": "A single posture analysis session capturing joint angles and computing load distribution via forward kinematics and inverse dynamics.",
-        "displayName": "Posture Session",
+        "description": "Cumulative dose of mechanical strain over a working period, computed via the power-law model (suji.methods.strain).",
+        "displayName": "Strain Dose",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1515,12 +2123,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StrainDose.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.StrainDose.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.PostureSession.createdAt",
+            "rid": "ri.StrainDose.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "doseValue": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DoseValue",
+            "rid": "ri.StrainDose.doseValue",
             "status": {
               "type": "active"
             },
@@ -1532,7 +2176,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.PostureSession.egressPermitted",
+            "rid": "ri.StrainDose.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1544,7 +2188,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.PostureSession.entityId",
+            "rid": "ri.StrainDose.entityId",
             "status": {
               "type": "active"
             },
@@ -1556,7 +2200,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.PostureSession.executionMode",
+            "rid": "ri.StrainDose.executionMode",
             "status": {
               "type": "active"
             },
@@ -1568,7 +2212,218 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.PostureSession.governanceStatus",
+            "rid": "ri.StrainDose.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StrainDose.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recruitmentId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RecruitmentId",
+            "rid": "ri.StrainDose.recruitmentId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StrainDose.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.StrainDose.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.StrainDose.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "workHours": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "WorkHours",
+            "rid": "ri.StrainDose.workHours",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.StrainDose",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "SujiPosture": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "posture",
+          "cardinality": "MANY",
+          "displayName": "posture",
+          "linkTypeRid": "ri.SujiPosture.posture-produces-chain.KinematicChain",
+          "objectTypeApiName": "KinematicChain",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "postureViaPostureValidatedByEvidence",
+          "cardinality": "MANY",
+          "displayName": "postureViaPostureValidatedByEvidence",
+          "linkTypeRid": "ri.SujiPosture.posture-validated-by-evidence.EvidenceArtifact",
+          "objectTypeApiName": "EvidenceArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.suji-posture-load-to-repository-anchor.SujiPosture",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.suji-posture-load-to-canonical-parent.SujiPosture",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "SujiPosture",
+        "datasources": [],
+        "description": "A named joint-angle configuration representing a specific body posture fed into the forward-kinematics chain.",
+        "displayName": "Posture Configuration",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SujiPosture.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.SujiPosture.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.SujiPosture.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.SujiPosture.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.SujiPosture.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.SujiPosture.governanceStatus",
             "status": {
               "type": "active"
             },
@@ -1580,43 +2435,55 @@
               "type": "string"
             },
             "displayName": "JointAngles",
-            "rid": "ri.PostureSession.jointAngles",
+            "rid": "ri.SujiPosture.jointAngles",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "neckCompressionLoad": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "NeckCompressionLoad",
-            "rid": "ri.PostureSession.neckCompressionLoad",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sessionLabel": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SessionLabel",
-            "rid": "ri.PostureSession.sessionLabel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SujiPosture.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalStrainDose": {
+          "postureLabel": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "TotalStrainDose",
-            "rid": "ri.PostureSession.totalStrainDose",
+            "displayName": "PostureLabel",
+            "rid": "ri.SujiPosture.postureLabel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SujiPosture.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceProfile": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceProfile",
+            "rid": "ri.SujiPosture.sourceProfile",
             "status": {
               "type": "active"
             },
@@ -1628,7 +2495,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.PostureSession.updatedAt",
+            "rid": "ri.SujiPosture.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1640,7 +2507,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.PostureSession.validationDigest",
+            "rid": "ri.SujiPosture.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1648,192 +2515,68 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.PostureSession",
+        "rid": "ri.SujiPosture",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "SimulationProfile": {
+    "gov.RepositoryAnchor": {
       "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
+      "implementsInterfaces2": {},
       "linkTypes": [
         {
-          "apiName": "taskDefinitions",
+          "apiName": "sujiPostureLoadGovernedRecords",
           "cardinality": "MANY",
-          "displayName": "taskDefinitions",
-          "linkTypeRid": "ri.SimulationProfile.profile-defines-task.TaskDefinition",
-          "objectTypeApiName": "TaskDefinition",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "postureSessions",
-          "cardinality": "MANY",
-          "displayName": "postureSessions",
-          "linkTypeRid": "ri.SimulationProfile.profile-governs-session.PostureSession",
-          "objectTypeApiName": "PostureSession",
+          "displayName": "sujiPostureLoadGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.suji-posture-load-to-repository-anchor.SujiPosture",
+          "objectTypeApiName": "SujiPosture",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "SimulationProfile",
+        "apiName": "gov.RepositoryAnchor",
         "datasources": [],
-        "description": "A named configuration profile defining posture parameters, cron schedules, and task definitions for reproducible analysis runs.",
-        "displayName": "Simulation Profile",
+        "displayName": "Repository Anchor",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "repoId",
         "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.SimulationProfile.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "cronJobCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "CronJobCount",
-            "rid": "ri.SimulationProfile.cronJobCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.SimulationProfile.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
+          "org": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.SimulationProfile.entityId",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "repoId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.SimulationProfile.executionMode",
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceStatus": {
+          "verificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.SimulationProfile.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.SimulationProfile.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "itonamiConfig": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ItonamiConfig",
-            "rid": "ri.SimulationProfile.itonamiConfig",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "profileName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ProfileName",
-            "rid": "ri.SimulationProfile.profileName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.SimulationProfile.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.SimulationProfile.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "yakuwariConfig": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "YakuwariConfig",
-            "rid": "ri.SimulationProfile.yakuwariConfig",
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -1841,181 +2584,56 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SimulationProfile",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "repoId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "TaskDefinition": {
+    "oac.SekaiShushuDomain": {
       "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
+      "implementsInterfaces2": {},
       "linkTypes": [
         {
-          "apiName": "parentProfile",
-          "cardinality": "ONE",
-          "displayName": "parentProfile",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SimulationProfile.profile-defines-task.TaskDefinition",
-          "objectTypeApiName": "SimulationProfile",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "deviceVerifications",
+          "apiName": "sujiPostureLoadDomainItems",
           "cardinality": "MANY",
-          "displayName": "deviceVerifications",
-          "linkTypeRid": "ri.TaskDefinition.task-triggers-verification.DeviceVerification",
-          "objectTypeApiName": "DeviceVerification",
+          "displayName": "sujiPostureLoadDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.suji-posture-load-to-canonical-parent.SujiPosture",
+          "objectTypeApiName": "SujiPosture",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "TaskDefinition",
+        "apiName": "oac.SekaiShushuDomain",
         "datasources": [],
-        "description": "A discrete task specification within a simulation profile, defining posture scenarios or validation checks to execute.",
-        "displayName": "Task Definition",
+        "displayName": "Sekai Shushu Domain",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "domainId",
         "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.TaskDefinition.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.TaskDefinition.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
+          "canonicalCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.TaskDefinition.entityId",
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "domainId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.TaskDefinition.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.TaskDefinition.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isInvalid": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsInvalid",
-            "rid": "ri.TaskDefinition.isInvalid",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastRunAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastRunAt",
-            "rid": "ri.TaskDefinition.lastRunAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "taskLabel": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TaskLabel",
-            "rid": "ri.TaskDefinition.taskLabel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "taskPayload": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TaskPayload",
-            "rid": "ri.TaskDefinition.taskPayload",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.TaskDefinition.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.TaskDefinition.validationDigest",
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
             "status": {
               "type": "active"
             },
@@ -2023,59 +2641,55 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.TaskDefinition",
+        "rid": "ri.oac.SekaiShushuDomain",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSuji",
-    "description": "Ontology for tracking posture-based musculoskeletal load analysis sessions, evidence artifacts, and simulation profiles within the kami-app-suji browser application.",
+    "description": "Governed ontology for the suji posture-to-load pipeline: joint angles, forward kinematics, inverse dynamics, cervical compression, moment arms, muscle recruitment, and strain dose tracking.",
     "displayName": "Suji Posture Load Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-suji-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

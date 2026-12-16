@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TaskDefinition } from './TaskDefinition.js';
+import type { KinematicChain } from './KinematicChain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,58 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DeviceVerification {
+export namespace CervicalLoad {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'chainId'
+    | 'compressionForceN'
+    | 'computedAt'
     | 'createdAt'
-    | 'devicePlatform'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPassed'
-    | 'passRate'
-    | 'ranAt'
+    | 'hansrajRatio'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verificationScript';
+    | 'validationDigest';
 
   export interface Links {
-    readonly sourceTask: $SingleLinkAccessor<TaskDefinition>;
+    readonly loads: $SingleLinkAccessor<KinematicChain>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DevicePlatform'
+     *   display name: 'ChainId'
      */
-    readonly devicePlatform: $PropType['string'] | undefined;
+    readonly chainId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompressionForceN'
+     */
+    readonly compressionForceN: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputedAt'
+     */
+    readonly computedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +94,21 @@ export namespace DeviceVerification {
     /**
      *   property status: active
      *
-     *   display name: 'IsPassed'
+     *   display name: 'HansrajRatio'
      */
-    readonly isPassed: $PropType['boolean'] | undefined;
+    readonly hansrajRatio: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassRate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly passRate: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RanAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ranAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,44 +121,38 @@ export namespace DeviceVerification {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationScript'
-     */
-    readonly verificationScript: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DeviceVerification, DeviceVerification.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<CervicalLoad, CervicalLoad.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DeviceVerification.Props = keyof DeviceVerification.Props,
-  > = $Osdk.Instance<DeviceVerification, OPTIONS, K>;
+    K extends keyof CervicalLoad.Props = keyof CervicalLoad.Props,
+  > = $Osdk.Instance<CervicalLoad, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DeviceVerification.Props = keyof DeviceVerification.Props,
+    K extends keyof CervicalLoad.Props = keyof CervicalLoad.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DeviceVerification extends $ObjectTypeDefinition {
+export interface CervicalLoad extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DeviceVerification';
+  apiName: 'CervicalLoad';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DeviceVerification.ObjectSet;
-    props: DeviceVerification.Props;
-    linksType: DeviceVerification.Links;
-    strictProps: DeviceVerification.StrictProps;
+    objectSet: CervicalLoad.ObjectSet;
+    props: CervicalLoad.Props;
+    linksType: CervicalLoad.Links;
+    strictProps: CervicalLoad.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'DeviceVerification';
-    description: 'A verification run targeting a specific device or browser environment, confirming WebGPU/WebGL rendering and simulation fidelity.';
-    displayName: 'Device Verification';
+    apiName: 'CervicalLoad';
+    description: 'Computed cervical-spine compression force derived from static inverse dynamics (RNEA gravity term) validated against Hansraj 2014.';
+    displayName: 'Cervical Compression Load';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +160,13 @@ export interface DeviceVerification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceTask: $ObjectMetadata.Link<TaskDefinition, false>;
+      loads: $ObjectMetadata.Link<KinematicChain, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +175,33 @@ export interface DeviceVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DevicePlatform'
+       *   display name: 'ChainId'
        */
-      devicePlatform: $PropertyDef<'string', 'nullable', 'single'>;
+      chainId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompressionForceN'
+       */
+      compressionForceN: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputedAt'
+       */
+      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +229,21 @@ export interface DeviceVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPassed'
+       *   display name: 'HansrajRatio'
        */
-      isPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hansrajRatio: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassRate'
+       *   display name: 'OntologyVerificationState'
        */
-      passRate: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RanAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      ranAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,14 +256,8 @@ export interface DeviceVerification extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationScript'
-       */
-      verificationScript: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.DeviceVerification';
+    rid: 'ri.CervicalLoad';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +265,13 @@ export interface DeviceVerification extends $ObjectTypeDefinition {
   };
 }
 
-export const DeviceVerification = {
+export const CervicalLoad = {
   type: 'object',
-  apiName: 'DeviceVerification',
+  apiName: 'CervicalLoad',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DeviceVerification',
+    rid: 'ri.CervicalLoad',
   },
-} satisfies DeviceVerification & { internalDoNotUseMetadata: { rid: string } } as DeviceVerification;
+} satisfies CervicalLoad & { internalDoNotUseMetadata: { rid: string } } as CervicalLoad;

@@ -11,16 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureEvidence {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    artifactPath: {
+      displayName: 'ArtifactPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     artifactType: {
       displayName: 'ArtifactType';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    captureTimestamp: {
-      displayName: 'CaptureTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    capturedAt: {
+      displayName: 'CapturedAt';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -47,23 +59,29 @@ export namespace captureEvidence {
       nullable: false;
       type: 'string';
     };
-    filePath: {
-      displayName: 'FilePath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    postureId: {
+      displayName: 'PostureId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,15 +95,25 @@ export namespace captureEvidence {
       nullable: false;
       type: 'string';
     };
+    validationPassed: {
+      displayName: 'ValidationPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Records a verification artifact (JSON results, screen capture, or check log) from a completed analysis run.
+   * Record a verification artifact (JSON check, screenshot, or manifest) linked to a posture run.
    */
   export interface Params {
+    readonly artifactPath: ActionParam.PrimitiveType<'string'>;
+
     readonly artifactType: ActionParam.PrimitiveType<'string'>;
 
-    readonly captureTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,21 +123,25 @@ export namespace captureEvidence {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filePath: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly postureId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validationPassed?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a verification artifact (JSON results, screen capture, or check log) from a completed analysis run.
+     * Record a verification artifact (JSON check, screenshot, or manifest) linked to a posture run.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureEvidence.Params,
@@ -124,28 +156,32 @@ export namespace captureEvidence {
 }
 
 /**
- * Records a verification artifact (JSON results, screen capture, or check log) from a completed analysis run.
+ * Record a verification artifact (JSON check, screenshot, or manifest) linked to a posture run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} artifactPath
  * @param {ActionParam.PrimitiveType<"string">} artifactType
- * @param {ActionParam.PrimitiveType<"timestamp">} captureTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} filePath
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} postureId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [validationPassed]
  */
 export interface captureEvidence extends ActionDefinition<captureEvidence.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureEvidence';
-    description: 'Records a verification artifact (JSON results, screen capture, or check log) from a completed analysis run.';
+    description: 'Record a verification artifact (JSON check, screenshot, or manifest) linked to a posture run.';
     displayName: 'Capture Evidence';
     modifiedEntities: {
       EvidenceArtifact: {

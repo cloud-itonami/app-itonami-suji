@@ -8,20 +8,20 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace activateSimulationProfile {
+export namespace registerPosture {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    cronJobCount: {
-      displayName: 'CronJobCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,20 +47,32 @@ export namespace activateSimulationProfile {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    itonamiConfig: {
-      displayName: 'ItonamiConfig';
+    jointAngles: {
+      displayName: 'JointAngles';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    profileName: {
-      displayName: 'ProfileName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    postureLabel: {
+      displayName: 'PostureLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceProfile: {
+      displayName: 'SourceProfile';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,21 +89,15 @@ export namespace activateSimulationProfile {
       nullable: false;
       type: 'string';
     };
-    yakuwariConfig: {
-      displayName: 'YakuwariConfig';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Enables a simulation profile and its associated cron jobs for automated posture analysis scheduling.
+   * Create a new SujiPosture record from a joint-angle configuration, optionally linking to a source profile.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cronJobCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,84 +107,87 @@ export namespace activateSimulationProfile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly jointAngles: ActionParam.PrimitiveType<'string'>;
 
-    readonly itonamiConfig: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly profileName: ActionParam.PrimitiveType<'string'>;
+    readonly postureLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceProfile: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly yakuwariConfig: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enables a simulation profile and its associated cron jobs for automated posture analysis scheduling.
+     * Create a new SujiPosture record from a joint-angle configuration, optionally linking to a source profile.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: activateSimulationProfile.Params,
+      args: registerPosture.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<activateSimulationProfile.Params>,
+      args: ReadonlyArray<registerPosture.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Enables a simulation profile and its associated cron jobs for automated posture analysis scheduling.
+ * Create a new SujiPosture record from a joint-angle configuration, optionally linking to a source profile.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [cronJobCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} itonamiConfig
- * @param {ActionParam.PrimitiveType<"string">} profileName
+ * @param {ActionParam.PrimitiveType<"string">} jointAngles
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} postureLabel
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceProfile
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} yakuwariConfig
  */
-export interface activateSimulationProfile extends ActionDefinition<activateSimulationProfile.Signatures> {
+export interface registerPosture extends ActionDefinition<registerPosture.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'activateSimulationProfile';
-    description: 'Enables a simulation profile and its associated cron jobs for automated posture analysis scheduling.';
-    displayName: 'Activate Simulation Profile';
+    apiName: 'registerPosture';
+    description: 'Create a new SujiPosture record from a joint-angle configuration, optionally linking to a source profile.';
+    displayName: 'Register Posture';
     modifiedEntities: {
-      SimulationProfile: {
+      SujiPosture: {
         created: true;
         modified: false;
       };
     };
-    parameters: activateSimulationProfile.ParamsDefinition;
-    rid: 'ri.action.activate-simulation-profile';
+    parameters: registerPosture.ParamsDefinition;
+    rid: 'ri.action.register-posture';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'activate-simulation-profile';
+    unsanitizedApiName: 'register-posture';
 
-    signatures: activateSimulationProfile.Signatures;
+    signatures: registerPosture.Signatures;
   };
-  apiName: 'activateSimulationProfile';
+  apiName: 'registerPosture';
   type: 'action';
-  unsanitizedApiName: 'activate-simulation-profile';
+  unsanitizedApiName: 'register-posture';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const activateSimulationProfile: activateSimulationProfile = {
-  apiName: 'activateSimulationProfile',
+export const registerPosture: registerPosture = {
+  apiName: 'registerPosture',
   type: 'action',
-  unsanitizedApiName: 'activate-simulation-profile',
+  unsanitizedApiName: 'register-posture',
   osdkMetadata: $osdkMetadata,
 };
