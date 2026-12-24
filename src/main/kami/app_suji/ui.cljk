@@ -35,9 +35,9 @@
 (defn- on-input [e]
   (let [t (.-target e)]
     (when-let [p (.getAttribute t "data-path")]
-      (let [path (mapv keyword (.split p "/"))
-            v (js/parseFloat (.-value t))]
-        (when-not (js/isNaN v) (swap! app-state set-path path v))))))
+      (let [path (mapv keyword (.split p "/"))]
+        (when-some [v (core/control-value path (.-valueAsNumber t))]
+          (swap! app-state set-path path v))))))
 
 (defn- on-click [e]
   (when-let [preset (some-> (.-target e) (.closest "[data-preset]")
