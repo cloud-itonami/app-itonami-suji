@@ -55,6 +55,11 @@
     (testing "non-numbers"
       (is (seq (c/task-problems (assoc-in t ["body" "total_mass_kg"] "70"))))
       (is (seq (c/task-problems (assoc-in t ["body" "total_mass_kg"] js/NaN)))))
+    (testing "an infinite number, which JSON can carry as 1e999"
+      (doseq [text ["1e999" "-1e999"] {:keys [json]} c/fields]
+        (is (some #(re-find #"is missing or not a number" %)
+                  (c/task-problems (assoc-in t json (js/JSON.parse text))))
+            (str json text))))
     (testing "schema"
       (is (seq (c/task-problems (assoc t "schema" "awai.suji.task.v2")))))))
 

@@ -54,6 +54,25 @@
    {:path [:posture :ankle-dorsiflexion-deg] :label "足関節背屈" :unit "°" :min -20 :max 30 :step 1}
    {:path [:session-minutes] :label "連続作業時間" :unit "分" :min 10 :max 480 :step 10}])
 
+(defn control-value
+  "The number a slider at `path` may set, or nil. `raw` is what the page read from
+  the input. Only a finite number inside that slider's own range is accepted: an
+  infinite angle would reach the solver and come back as a figure on the page, and
+  a path that is no slider must not create one."
+  [path raw]
+  (when-let [{:keys [min max]} (first (filter #(= path (:path %)) controls))]
+    (when (and (number? raw) (<= min raw max)) raw)))
+
+(defn source-link
+  "A link to a cited source. Only an https address on a plain host becomes a link;
+  anything else is shown as text, so a citation table can never put a script or a
+  data: page behind a word the reader is meant to trust."
+  [url label]
+  (if (and (string? url)
+           (re-matches #"https://[A-Za-z0-9.-]+(:[0-9]+)?([/?#][^\s\u0000-\u001f\"'<>\\]*)?" url))
+    [:a {:href url} label]
+    [:span label "（リンクなし）"]))
+
 (def optional-angle-defaults
   "Every angle this app has a slider for that a reference posture may not state.
 
@@ -209,7 +228,7 @@
              "これは上流（suji の参照姿勢が骨盤傾斜を持たない）の未対応であって、"
              "この面で埋めていない。埋めれば数字は動くが、その値の根拠はこの app に無い。"))
       "骨盤前傾のスライダーはこの差を手で入れるためにある。"
-      "（" citation " " [:a {:href url} "本文"] "）"])))
+      "（" citation " " (source-link url "本文") "）"])))
 
 (def initial-state
   (merge {:view :simulate
@@ -866,7 +885,7 @@
                ;; this cell naming the wrong paper.
                [(str (:level lumbar) " の圧縮（" (:reference-label lumbar) "）")
                 [:span (:citation lumbar) " "
-                 [:a {:href (:url lumbar)} "本文"]]
+                 (source-link (:url lumbar) "本文")]
                 (str (math/fmt-fixed (:model-force-n lumbar) 0) " N vs "
                      (math/fmt-fixed (:reference-force-n lumbar) 0) " N")
                 (math/fmt-fixed (:ratio lumbar) 3)

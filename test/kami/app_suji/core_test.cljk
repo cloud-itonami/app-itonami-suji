@@ -563,3 +563,35 @@
                             (assoc-in core/initial-state [:posture :pelvic-tilt-deg] 0.0)))
           flat25 (flat-text (core/simulate-view st))]
       (is (not= flat0 flat25) "the simulate view reads identically at 0 and 25 deg"))))
+
+;; --- AWAI-4184: what the page refuses -----------------------------------------
+
+(def ^:private infinity #?(:clj Double/POSITIVE_INFINITY :cljs js/Infinity))
+(def ^:private not-a-number #?(:clj Double/NaN :cljs js/NaN))
+
+(deftest a-slider-takes-only-a-finite-number-in-its-own-range
+  (doseq [{:keys [path min max]} core/controls]
+    (is (= min (core/control-value path min)))
+    (is (= max (core/control-value path max)))
+    (doseq [bad [infinity (- infinity) not-a-number (- min 0.001) (+ max 0.001) nil "10" true]]
+      (is (nil? (core/control-value path bad)) (pr-str path bad))))
+  (is (nil? (core/control-value [:posture :preset] 1)) "not a slider")
+  (is (nil? (core/control-value [] 1))))
+
+(deftest only-an-https-source-becomes-a-link
+  (is (= [:a {:href "https://doi.org/10.1/x?y=1#z"} "本文"]
+         (core/source-link "https://doi.org/10.1/x?y=1#z" "本文")))
+  (doseq [bad ["javascript:alert" "JavaScript:void" " https://a.test" "data:text/html,x" "http://a.test/x"
+               "vbscript:x" "//a.test/x" "/x" "https:a.test" "https://" "https://a.test@b.test/x"
+               "https://a.test/\nx" "https://a.test/\"x" "java\tscript:x" "" nil 7 {}]]
+    (let [node (core/source-link bad "本文")]
+      (is (= :span (first node)) (pr-str bad))
+      (is (not (some map? node))))))
+
+(deftest every-link-on-every-view-is-https-or-inside-the-app
+  (doseq [view [:simulate :compare :spine :method]]
+    (let [hrefs (keep #(when (and (vector? %) (map? (second %))) (:href (second %)))
+                      (tree-seq coll? seq (core/app (assoc core/initial-state :view view))))]
+      (is (seq hrefs))
+      (doseq [href hrefs]
+        (is (re-find #"^(https://|#)" href) (pr-str view href))))))

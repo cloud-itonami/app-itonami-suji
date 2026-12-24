@@ -43,10 +43,11 @@
   is distinguishable from both.
 
   Forty-five was one below the count on the day it landed; sixty-five is one below
-  the count after the pelvic-tilt work (66 on 2026-09-09). It has to move when the
+  the count after the pelvic-tilt work (66 on 2026-09-09); sixty-nine is one below
+  the count after AWAI-4184 (70). It has to move when the
   suite grows, which makes removing a namespace a deliberate edit here rather than
   a number quietly going down."
-  65)
+  69)
 
 (defmethod cljs.test/report [:cljs.test/default :end-run-tests] [m]
   (let [{:keys [test pass fail error]} m]
