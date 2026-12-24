@@ -20,6 +20,7 @@
   "grid, spacing and the canvas frame — all in bridged tokens."
   "
 .suji-shell { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr; min-height:100dvh; }
+.suji-shell > header { padding:var(--hig-spacing-3) var(--hig-spacing-4) 0; }
 .suji-main  { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,0.85fr);
               gap:var(--hig-spacing-4); padding:var(--hig-spacing-4); align-items:start; }
 @media (max-width:900px) { .suji-main { grid-template-columns:minmax(0,1fr); } }
